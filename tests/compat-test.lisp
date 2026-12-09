@@ -66,8 +66,8 @@ driver class fire and STEP-FAILED handlers get the step restarts."
       (%reject-stamp c dir "0002")
       (let ((e (handler-case (upgrade c dir) (error (e) e))))
         (ok (typep e 'rev:step-failed) "a STEP-FAILED")
-        (ok (typep e 'sqlite:sqlite-error) "and the driver's class")
-        (ok (typep (rev:step-failed-cause e) 'sqlite:sqlite-error)
+        (ok (typep e 'sql-protocol:sql-integrity-error) "and the driver's class")
+        (ok (typep (rev:step-failed-cause e) 'sql-protocol:sql-integrity-error)
             "the cause is the driver's original condition"))
       (ok (equal "0001" (current-revision c dir)))
       (ok (eq :step-failed
@@ -75,7 +75,7 @@ driver class fire and STEP-FAILED handlers get the step restarts."
                 (rev:step-failed () :step-failed))))
       (ok (eq :migrate
               (handler-case (upgrade c dir)
-                (sqlite:sqlite-error () :migrate)))
+                (sql-protocol:sql-integrity-error () :migrate)))
           "the driver's own condition class, as in 0.1")
       (ok (not (%has-column-p c "widgets" "color"))))))
 
