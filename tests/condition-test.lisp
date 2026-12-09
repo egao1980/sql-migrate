@@ -65,18 +65,18 @@
         finally (return n)))
 
 (deftest condition-combined-report-prints-driver-block-once
-  "The combined STEP-FAILED/<driver> condition prints the cause once: cl-sqlite's
-PRINT-OBJECT :AFTER block (Code / Database / SQL) must not run again on the
-combined condition."
+  "The combined STEP-FAILED/<driver> condition prints the cause once: the
+driver's own report must not run again on the combined condition."
   (let ((dir (linear-dir)))
     (with-sqlite (c)
       (%reject-stamp c dir "0002")
       (let* ((e (handler-case (upgrade c dir) (error (e) e)))
-             (text (princ-to-string e)))
+             (text (princ-to-string e))
+             (cause (princ-to-string (rev:step-failed-cause e))))
         (ok (typep e 'rev:step-failed))
         (ok (search "plan step" text) "the STEP-FAILED report")
-        (ok (= 1 (%occurrences "SQL: INSERT" text)) "the SQL line once")
-        (ok (= 1 (%occurrences "Code CONSTRAINT" text)) "the Code line once")
+        (ok (plusp (length cause)))
+        (ok (= 1 (%occurrences cause text)) "the driver's report once")
         (ok (search "#<" (prin1-to-string e)) "PRIN1 is unaffected")))))
 
 (deftest condition-unknown-revision-names-designator-once

@@ -1,9 +1,9 @@
 (defsystem "sql-migrate"
-  :version "0.2.1"
+  :version "0.3.0"
   :description "Alembic-style revision runner on sql-orm schema-op (stack-sql-migrate): a revision-protocol store of schema-op migrations, a diff-protocol schema engine, and a SQL revision target"
   :author "egao1980"
   :license "MIT"
-  :depends-on ((:version "sql-orm" "0.2.0")
+  :depends-on ((:version "sql-orm" "0.5.0")
                (:version "revision-protocol" "0.2.0")
                (:version "diff-protocol" "0.2.0")
                "closer-mop"
@@ -27,6 +27,8 @@
                "sql-backend-sqlite3"
                "sql-query-sqlite3"
                "sql-query-postgres"
+               (:version "sql-query-mysql" "0.2.0")
+               (:version "sql-backend-mysql" "0.2.0")
                "revision-protocol"
                "diff-protocol"
                "bordeaux-threads"
@@ -40,7 +42,8 @@
                (:file "directory-test")
                (:file "target-test")
                (:file "compat-test")
-               (:file "condition-test"))
+               (:file "condition-test")
+               (:file "mysql-test"))
   :perform (test-op (o c)
              (unless (symbol-call :rove :run c)
                (error "tests failed for ~A" (component-name c)))))

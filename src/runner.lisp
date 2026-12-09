@@ -14,7 +14,7 @@
 
 (defun ensure-version-table (connection dir)
   "CREATE TABLE IF NOT EXISTS the version table."
-  (%ensure-table connection (%table dir)))
+  (%ensure-table (%target-of connection dir :check-drift nil)))
 
 (defun current-revisions (connection dir)
   "Every stamped revision id (version-table rows), sorted STRING<; NIL at

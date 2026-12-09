@@ -37,13 +37,18 @@ REFLECT-SCHEMA of the connection, stamp = the version table's rows."))
 (defun %row-get (row key)
   (getf row (intern (string-upcase (string key)) :keyword)))
 
-(defun %ensure-table (connection table)
-  "CREATE TABLE IF NOT EXISTS the version table TABLE on CONNECTION → TABLE."
-  (sql-protocol:execute
-   (%conn connection)
-   (format nil "CREATE TABLE IF NOT EXISTS ~A (version_num TEXT NOT NULL PRIMARY KEY)"
-           table))
-  table)
+(defun %ensure-table (target)
+  "CREATE TABLE IF NOT EXISTS TARGET's version table → its name.
+MySQL / MariaDB cannot key a TEXT column: VARCHAR(255) there."
+  (let ((table (target-version-table target)))
+    (sql-protocol:execute
+     (%conn (target-connection target))
+     (format nil "CREATE TABLE IF NOT EXISTS ~A (version_num ~A NOT NULL PRIMARY KEY)"
+             table
+             (if (member (sql-orm:schema-dialect-key (target-dialect target)) '(:mysql :mariadb))
+                 "VARCHAR(255)"
+                 "TEXT")))
+    table))
 
 (defun make-sql-target (connection &key directory version-table dialect
                                      (check-drift t))
@@ -68,7 +73,7 @@ made: TARGET-DIALECT never returns NIL."
     (string x)))
 
 (defmethod rev:target-revisions ((target sql-target))
-  (let* ((table (%ensure-table (target-connection target) (target-version-table target)))
+  (let* ((table (%ensure-table target))
          (rows (sql-protocol:fetch-all
                 (sql-protocol:execute (%conn (target-connection target))
                                       (format nil "SELECT version_num FROM ~A" table)))))
@@ -77,7 +82,7 @@ made: TARGET-DIALECT never returns NIL."
 (defmethod rev:target-stamp ((target sql-target) revisions)
   (check-type revisions list)
   (let ((conn (%conn (target-connection target)))
-        (table (%ensure-table (target-connection target) (target-version-table target)))
+        (table (%ensure-table target))
         (ids (remove-duplicates (mapcar #'%stamp-id revisions)
                                 :test #'equal :from-end t)))
     (sql-protocol:execute conn (format nil "DELETE FROM ~A" table))
