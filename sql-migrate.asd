@@ -1,7 +1,7 @@
 (defsystem "sql-migrate"
   :version "0.3.0"
   :description "Alembic-style revision runner on sql-orm schema-op (stack-sql-migrate): a revision-protocol store of schema-op migrations, a diff-protocol schema engine, and a SQL revision target"
-  :author "egao1980"
+  :author "Nikolai Matiushev"
   :license "MIT"
   :depends-on ((:version "sql-orm" "0.5.0")
                (:version "revision-protocol" "0.2.0")
